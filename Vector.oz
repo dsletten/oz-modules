@@ -31,18 +31,19 @@ define
       meth init(size:Size<=20)
          store := {NewArray 0 Size-1 0}
       end
+      %%%
+      %%%    This mirrors behavior of AREF. "Inactive" elts (beyond fill pointer)
+      %%%    can be written/read.
+      %%%    
       meth get(I $)
-         if I >= 0 andthen I < @fillPointer then
+         if I >= 0 andthen I =< {Array.high @store} then
             {Array.get @store I}
          else
             raise "Invalid index: "#I end
          end
       end
       meth put(I Obj)
-         if I >= 0 andthen I =< @fillPointer then
-            if I == @fillPointer then
-               fillPointer := @fillPointer + 1
-            end
+         if I >= 0 andthen I =< {Array.high @store} then
             {Array.put @store I Obj}
          else
             raise "Invalid index: "#I end
@@ -101,23 +102,46 @@ define
             {Extend}
             {ShiftUp}
             {self put(I Obj)}
+         else
+            raise "Invalid index: "#I end
          end
       end
       meth delete(I $)
          proc {ShiftDown}
             for J in (I+1)..(@fillPointer-1) do (@store).(J-1) := (@store).J end
          end
-         Doomed = {self elt(I $)}
+         Doomed = {self get(I $)}
       in
-         {ShiftDown}
-         fillPointer := @fillPointer - 1
-         Doomed
+         if I >= 0 andthen I < {self size($)} then
+            {ShiftDown}
+            fillPointer := @fillPointer - 1
+            Doomed
+         else
+            raise "Invalid index: "#I end
+         end
       end
       meth elt(I $)
          {self get(I $)}
       end
       meth add(Obj)
          {self insert({self size($)} Obj)}
+      end
+      meth binarySearch(Target Test $)
+         fun {Search A Low High}
+            if High < Low then
+               ~(Low + 1)
+            else
+               Mid = (Low + High) div 2
+               Current = {Array.get A Mid}
+            in
+               if {Test Current Target} then {Search A Mid+1 High}
+               elseif {Test Target Current} then {Search A Low Mid-1}
+               else Mid
+               end
+            end
+         end
+      in
+         {Search @store 0 @fillPointer-1}
       end
    end
 

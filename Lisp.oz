@@ -44,8 +44,10 @@ export
    Ninth
    Tenth
    Rest
-   Head
-   Tail
+   Every
+   Some
+   NotAny
+   NotEvery
    Rem
    Mod
    Gcd
@@ -54,10 +56,11 @@ export
    Plusp
    Minusp
    Signum
+   Log2
+   Pi
+   DegToRad
    Constantly
    Apply
-   Assert
-   AssertEqual
 
 define
    % fun {Car H|_}
@@ -132,12 +135,6 @@ define
    fun {Rest L}
       {Cdr L}
    end
-   fun {Head L}
-      {Car L}
-   end
-   fun {Tail L}
-      {Cdr L}
-   end
 
    fun {Rem M N}
       M mod N
@@ -185,6 +182,25 @@ define
          end
       end
    end
+
+   fun {Log2 X B}
+      {Log X}/{Log B}
+   end
+   Pi = 4.0 * {Atan 1.0}
+   fun {DegToRad D}
+      D * Pi / 180.0
+   end
+
+   Every = All
+   Some = List.some
+
+   fun {NotAny L F}
+      {Not {Some L F}}
+   end
+   fun {NotEvery L F}
+      {Not {All L F}}
+   end
+
    fun {Constantly X}
       fun {$} X end
    end
@@ -193,15 +209,5 @@ define
    in
       {Procedure.apply F {Append Args [R]}}
       R
-   end
-   proc {Assert P Msg}
-      if {Not P} then
-         raise "Assertion failed: "#Msg end
-      end
-   end
-   proc {AssertEqual P Q Msg}
-      if P \= Q then
-         raise "Assertion failed: "#P#" \\= "#Q#" "#Msg end
-      end
    end
 end

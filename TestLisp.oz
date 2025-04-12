@@ -61,7 +61,31 @@ define
       end
    end
 
+   proc {TestTotally}
+      try
+         {Lisp.assert {Lisp.totally nil} ""}
+         {Lisp.assert {Lisp.totally [true]} ""}
+         {Lisp.assert {Lisp.totally [true true true true true]} ""}
+         {Lisp.assert {Not {Lisp.totally [true false true]}} ""}
+      catch _ then
+         {System.showInfo "Something went wrong!"}
+      end
+   end
+   
+   proc {TestAsIf}
+      try
+         {Lisp.assert {Lisp.asIf nil} ""}
+         {Lisp.assert {Lisp.asIf [false]} ""}
+         {Lisp.assert {Lisp.asIf [false false false false false]} ""}
+         {Lisp.assert {Not {Lisp.asIf [false true false]}} ""}
+      catch _ then
+         {System.showInfo "Something went wrong!"}
+      end
+   end
+   
    {TestCar}
    {TestCdr}
    {TestPlusp}
+   {TestTotally}
+   {TestAsIf}
 end
