@@ -44,6 +44,7 @@ export
    Ninth
    Tenth
    Rest
+   Assoc
    Every
    Some
    NotAny
@@ -59,9 +60,15 @@ export
    Log2
    Pi
    DegToRad
-   Constantly
    Apply
-
+   Find
+   Position
+   RemoveDuplicates
+   IsSubset
+   Identity
+   Complement
+   Constantly
+   
 define
    % fun {Car H|_}
    %    H
@@ -102,9 +109,10 @@ define
    fun {Eq O1 O2}
       O1 == O2
    end
-   fun {First L}
-      {Car L}
-   end
+   % fun {First L}
+   %    {Car L}
+   % end
+   First = Car
    fun {Second L}
       {Nth L 2}
    end
@@ -132,8 +140,17 @@ define
    fun {Tenth L}
       {Nth L 10}
    end
-   fun {Rest L}
-      {Cdr L}
+   % fun {Rest L}
+   %    {Cdr L}
+   % end
+   Rest = Cdr
+
+   fun {Assoc K A}
+      case A
+      of (!K|_)|_ then {First A}
+      [] _|T then {Assoc K T}
+      else nil
+      end
    end
 
    fun {Rem M N}
@@ -201,13 +218,80 @@ define
       {Not {All L F}}
    end
 
-   fun {Constantly X}
-      fun {$} X end
-   end
    fun {Apply F Args}
       R
    in
       {Procedure.apply F {Append Args [R]}}
       R
+   end
+
+%   fun {Find X Ys Key Test}
+%    fun {Find X Ys}
+%       case Ys
+%       of nil then false
+%       [] Y|Yr then
+% %         if X == Y then Y
+%          if X == Y then true
+%          else {Find X Yr}
+%          end
+%       end
+%    end
+
+   fun {Find X Ys}
+      case Ys
+      of nil then false
+      [] !X|_ then true
+      [] _|Yr then {Find X Yr}
+      end
+   end
+   
+   fun {Position O L}
+      fun {Locate I L}
+         case L
+         of nil then nil
+         [] !O|_ then I
+         [] _|T then {Locate I+1 T}
+         end
+      end
+   in
+      {Locate 0 L}
+   end
+
+   fun {RemoveDuplicates L}
+      case L
+      of nil then nil
+      [] H|T andthen {Member H T} then {RemoveDuplicates T}
+      [] H|T then H|{RemoveDuplicates T}
+      end
+   end
+
+   fun {IsSubset As Bs}
+      case As
+      of nil then true
+      [] A|Ar then {Member A Bs} andthen {IsSubset Ar Bs}
+      end
+   end
+
+   fun {Identity X}
+      X
+   end
+   %%%
+   %%%    Limited to specific cases
+   %%%    
+   % fun {Complement F}
+   %    fun {$ X} {Not {F X}} end
+   % end
+   fun {Complement F}
+      case {Procedure.arity F}
+      of 1 then fun {$} {Not {F}} end
+      [] 2 then fun {$ X} {Not {F X}} end
+      [] 3 then fun {$ X Y} {Not {F X Y}} end
+      [] 4 then fun {$ X Y Z} {Not {F X Y Z}} end
+      else raise sorry("Can't deal") end
+      end
+   end
+
+   fun {Constantly X}
+      fun {$ _} X end
    end
 end

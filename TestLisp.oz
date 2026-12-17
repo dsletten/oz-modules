@@ -82,10 +82,24 @@ define
          {System.showInfo "Something went wrong!"}
       end
    end
+
+   proc {TestPosition}
+      try
+         {Lisp.assertEqual nil {Lisp.position 8 nil}}
+         {Lisp.assertEqual nil {Lisp.position 8 [1 2]}}
+         {Lisp.assertEqual 0 {Lisp.position 8 [8 1 2]}}
+         {Lisp.assertEqual 1 {Lisp.position 8 [0 8 1 2]}}
+         {Lisp.assertEqual 2 {Lisp.position 8 [0 4 8 1 2]}}
+      catch _ then
+         {System.showInfo "Position failed!"}
+      end
+   end
+   
    
    {TestCar}
    {TestCdr}
    {TestPlusp}
    {TestTotally}
    {TestAsIf}
+   {TestPosition}
 end

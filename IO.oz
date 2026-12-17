@@ -22,9 +22,13 @@
 %%%
 
 functor
+import
+   Open
+   System
 export
    readNumberP:ReadNumberP
    readNumber:ReadNumber
+   readNum:ReadNum
    
 define
    fun {ReadNumberP S F P}
@@ -43,6 +47,16 @@ define
 
    fun {ReadNumber S F}
       {ReadNumberP S F fun {$ _} true end}
+   end
+
+   StdIn = {New class $ from Open.file Open.text end init(name:stdin)}
+
+   fun {ReadNum Prompt}
+%      {System.printInfo Prompt}
+      {System.showInfo Prompt}
+      try {StringToInt {StdIn getS($)}} % Only returns after EOF?!? (C-d)
+      catch _ then 0
+      end
    end
 end
    

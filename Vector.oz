@@ -22,6 +22,8 @@
 %%%
 
 functor
+import
+   Core at 'file:///home/slytobias/oz/modules/Core.ozf'
 export
    MakeVector
 
@@ -142,6 +144,9 @@ define
          end
       in
          {Search @store 0 @fillPointer-1}
+      end
+      meth shuffle
+         store := {Core.shuffle @store}
       end
    end
 
